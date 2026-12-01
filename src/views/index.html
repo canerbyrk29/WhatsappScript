@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniAssist Studio — WhatsApp & Instagram Business AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- ==================== AUTH GATE (LOGIN / INITIAL SETUP) ==================== -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-ambient"></div>
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="24" height="24" rx="7" stroke="currentColor" stroke-width="2" />
+            <path d="M9 14.5C9 11.46 11.46 9 14.5 9C17.54 9 20 11.46 20 14.5C20 17.54 17.54 20 14.5 20H9V14.5Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8" />
+            <circle cx="14.5" cy="14.5" r="2.2" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <h1>OmniAssist Studio</h1>
+          <p>WhatsApp Business &amp; Instagram Business AI Masaüstü Kontrol Merkezi</p>
+        </div>
+      </div>
+
+      <!-- İlk Kurulum (Boş Veritabanı Algılandığında) -->
+      <form id="initialSetupForm" class="auth-form hidden">
+        <div class="info-banner accent">
+          <strong>Boş Veritabanı Algılandı</strong>
+          <span>İlk kullanım için yönetici (Admin) hesabınızı oluşturun. Şifreniz scrypt ile güvenli biçimde saklanır.</span>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="setupFullName">Ad Soyad</label>
+            <input id="setupFullName" type="text" required placeholder="Örn: Caner Bayrak" />
+          </div>
+          <div class="field">
+            <label for="setupUsername">Kullanıcı Adı</label>
+            <input id="setupUsername" type="text" required placeholder="admin" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="setupEmail">E-Posta</label>
+          <input id="setupEmail" type="email" required placeholder="admin@sirketim.com" />
+        </div>
+        <div class="field">
+          <label for="setupPassword">Güçlü Şifre (Min. 8 karakter, büyük/küçük harf ve rakam)</label>
+          <input id="setupPassword" type="password" required minlength="8" placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Yönetici Hesabını Oluştur ve Başla</button>
+      </form>
+
+      <!-- Normal Giriş Formu -->
+      <form id="loginForm" class="auth-form">
+        <div class="field">
+          <label for="loginIdentifier">Kullanıcı Adı veya E-Posta</label>
+          <input id="loginIdentifier" type="text" autocomplete="username" required placeholder="admin" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Şifre</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Güvenli Oturum Aç</button>
+
+        <div class="demo-credentials-box">
+          <div class="demo-creds-header">
+            <span class="pill pill-emerald">Prototip Test Hesapları</span>
+            <button type="button" id="fillDemoAdminBtn" class="btn-link">Tek Tıkla Doldur</button>
+          </div>
+          <div class="demo-creds-grid">
+            <div><span class="muted">Admin:</span> <code>admin</code> / <code>Admin123!</code></div>
+            <div><span class="muted">Editör:</span> <code>editor</code> / <code>Editor123!</code></div>
+          </div>
+        </div>
+      </form>
+
+      <div id="authError" class="auth-error hidden"></div>
+
+      <div class="auth-footer">
+        <span>AES-256-GCM Şifreleme</span>
+        <span>•</span>
+        <span>scrypt + RBAC</span>
+        <span>•</span>
+        <span>MVC Masaüstü Mimarisi</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN DESKTOP WORKSPACE ==================== -->
+  <div id="appShell" class="app-shell hidden">
+    <!-- Sol Navigasyon Rayı -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-mark small">
+          <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="24" height="24" rx="7" stroke="currentColor" stroke-width="2" />
+            <path d="M9 14.5C9 11.46 11.46 9 14.5 9C17.54 9 20 11.46 20 14.5C20 17.54 17.54 20 14.5 20H9V14.5Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8" />
+            <circle cx="14.5" cy="14.5" r="2.2" fill="currentColor" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">OmniAssist</div>
+          <div class="brand-sub">WA &amp; IG AI Studio</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <div class="nav-group-label">Komuta Merkezi</div>
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">◈</span>
+          <span>Genel Bakış</span>
+        </button>
+        <button class="nav-item" data-view="simulator">
+          <span class="nav-icon">◉</span>
+          <span>Canlı Simülatör</span>
+          <span class="nav-badge emerald">TEST</span>
+        </button>
+
+        <div class="nav-group-label">Bilgi Tabanı</div>
+        <button class="nav-item" data-view="sss">
+          <span class="nav-icon">▤</span>
+          <span>sss_table Yönetimi</span>
+          <span class="nav-count" id="navSssCount">0</span>
+        </button>
+        <button class="nav-item" data-view="pdfs">
+          <span class="nav-icon">◫</span>
+          <span>PDF Yükle &amp; Aktar</span>
+          <span class="nav-count" id="navPdfCount">0</span>
+        </button>
+
+        <div class="nav-group-label">Yapay Zeka</div>
+        <button class="nav-item" data-view="prompts">
+          <span class="nav-icon">⌘</span>
+          <span>Prompt Stüdyosu</span>
+        </button>
+        <button class="nav-item" data-view="ai-settings">
+          <span class="nav-icon">✦</span>
+          <span>AI Motor Ayarları</span>
+        </button>
+
+        <div class="nav-group-label">Entegrasyonlar</div>
+        <button class="nav-item" data-view="channels">
+          <span class="nav-icon">⇄</span>
+          <span>WA &amp; IG + ngrok</span>
+        </button>
+        <button class="nav-item" data-view="messages">
+          <span class="nav-icon">☰</span>
+          <span>Mesaj Logları</span>
+        </button>
+
+        <div class="nav-group-label">Sistem &amp; Güvenlik</div>
+        <button class="nav-item" data-view="database">
+          <span class="nav-icon">⛁</span>
+          <span>Veritabanı &amp; SQL</span>
+        </button>
+        <button class="nav-item" data-view="security">
+          <span class="nav-icon">⛨</span>
+          <span>Kullanıcılar &amp; Güvenlik</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="user-avatar" id="userAvatar">A</div>
+          <div class="user-meta">
+            <div class="user-name" id="userFullName">Admin</div>
+            <div class="user-role" id="userRoleLabel">admin</div>
+          </div>
+          <button id="logoutBtn" class="icon-btn" title="Çıkış Yap">⎋</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Ana Çalışma Alanı -->
+    <div class="main-area">
+      <!-- Üst Komut Çubuğu -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2 id="viewTitle">Genel Bakış</h2>
+          <span id="viewSubtitle" class="topbar-sub">WhatsApp Business &amp; Instagram Business otomasyon durumu</span>
+        </div>
+        <div class="topbar-right">
+          <div class="status-pill" id="ngrokStatusPill" title="ngrok Webhook Tünel Durumu">
+            <span class="pulse-dot warn"></span>
+            <span id="ngrokStatusText">Yerel Mod</span>
+          </div>
+          <div class="status-pill" id="serverStatusPill">
+            <span class="pulse-dot ok"></span>
+            <span id="serverPortText">Webhook Aktif</span>
+          </div>
+          <button id="themeToggleBtn" class="btn btn-ghost btn-sm" title="Tema Değiştir">☀ / ☾</button>
+          <button id="refreshCurrentBtn" class="btn btn-ghost btn-sm" title="Yenile">↻ Yenile</button>
+        </div>
+      </header>
+
+      <!-- İçerik Konteyneri -->
+      <main class="content">
+        <!-- 1. GENEL BAKIŞ -->
+        <section id="view-dashboard" class="view-section active">
+          <div id="defaultSecretBanner" class="alert-bar warning hidden">
+            <div>
+              <strong>Geliştirici Modu Güvenlik Hatırlatması:</strong>
+              <code>.env</code> dosyasında özel <code>APP_ENCRYPTION_KEY</code> ve <code>JWT_SECRET</code> tanımlanmamış. Canlı ortama almadan önce <code>.env.example</code> dosyasını kopyalayıp kendi anahtarlarınızı belirleyin.
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">sss_table Kayıtları</div>
+              <div class="kpi-value" id="kpiSssCount">0</div>
+              <div class="kpi-foot">Aktif WhatsApp &amp; IG bilgi tabanı</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">PDF &amp; RAG Parçaları</div>
+              <div class="kpi-value" id="kpiPdfCount">0</div>
+              <div class="kpi-foot" id="kpiChunkSub">0 indekslenmiş parça</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">İşlenen Mesajlar</div>
+              <div class="kpi-value" id="kpiMsgCount">0</div>
+              <div class="kpi-foot" id="kpiChannelBreakdown">0 WA · 0 IG</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Ort. Yanıt Süresi</div>
+              <div class="kpi-value" id="kpiLatency">0 ms</div>
+              <div class="kpi-foot" id="kpiProviderSub">Motor: local_smart</div>
+            </div>
+          </div>
+
+          <div class="grid-2-asym">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Son Gelen Mesajlar &amp; Otomatik Yanıtlar</h3>
+                  <p class="muted">WhatsApp &amp; Instagram canlı ve simüle konuşmalar</p>
+                </div>
+                <button class="btn btn-secondary btn-sm" data-nav-jump="simulator">Simülatörü Aç →</button>
+              </div>
+              <div id="dashboardRecentMsgs" class="recent-list">
+                <div class="empty-state">Henüz mesaj kaydı yok. Canlı Simülatör ile hemen test edin!</div>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="card">
+                <div class="card-header">
+                  <h3>Kanal &amp; Güvenlik Durumu</h3>
+                </div>
+                <div id="dashboardChannelCards" class="channel-mini-list"></div>
+                <div class="security-badges" id="dashboardSecurityBadges"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>Hızlı Aksiyonlar</h3>
+                </div>
+                <div class="quick-actions">
+                  <button class="btn btn-primary btn-sm" data-nav-jump="sss">+ Yeni sss_table Kaydı</button>
+                  <button class="btn btn-secondary btn-sm" data-nav-jump="pdfs">PDF Yükle &amp; SSS Üret</button>
+                  <button class="btn btn-secondary btn-sm" data-nav-jump="prompts">Prompt Düzenle</button>
+                  <button class="btn btn-secondary btn-sm" data-nav-jump="channels">ngrok &amp; Webhook</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. CANLI MESAJ SİMÜLATÖRÜ -->
+        <section id="view-simulator" class="view-section">
+          <div class="simulator-layout">
+            <div class="card sim-chat-card">
+              <div class="sim-header">
+                <div class="sim-channel-tabs">
+                  <button class="sim-tab active wa" data-sim-channel="whatsapp">WhatsApp Business</button>
+                  <button class="sim-tab ig" data-sim-channel="instagram">Instagram Business DM</button>
+                </div>
+                <div class="sim-sender-box">
+                  <input id="simSenderName" type="text" value="Zeynep Kaya" placeholder="Müşteri Adı" />
+                  <button id="simClearChatBtn" class="btn btn-ghost btn-sm">Temizle</button>
+                </div>
+              </div>
+
+              <div id="simChatFeed" class="sim-chat-feed wa">
+                <div class="sim-welcome">
+                  <div class="sim-welcome-badge">Gerçek Zamanlı MVC Motor Simülatörü</div>
+                  <p>Meta API anahtarı olmadan <strong>sss_table</strong> + <strong>PDF</strong> + <strong>Prompt</strong> + <strong>AI Motoru</strong> akışını anında test edin.</p>
+                </div>
+              </div>
+
+              <div class="sim-quick-prompts">
+                <button class="chip" data-sim-sample="Kargo kaç günde teslim edilir ve ücretsiz mi?">Kargo süresi &amp; ücret?</button>
+                <button class="chip" data-sim-sample="İade ve değişim nasıl yapılır?">İade şartları?</button>
+                <button class="chip" data-sim-sample="Kapıda ödeme veya taksit var mı?">Ödeme yöntemleri?</button>
+                <button class="chip" data-sim-sample="Instagram reels videoda gördüğüm ürünün linkini alabilir miyim?">IG Ürün linki?</button>
+                <button class="chip" data-sim-sample="Uzay mekiği satıyor musunuz?">Fallback testi</button>
+              </div>
+
+              <form id="simForm" class="sim-input-bar">
+                <input id="simMessageInput" type="text" required placeholder="Müşteri mesajını yazın ve Enter'a basın..." />
+                <button type="submit" class="btn btn-primary">Gönder ↵</button>
+              </form>
+            </div>
+
+            <div class="card sim-inspector">
+              <div class="card-header">
+                <h3>Yanıt Karar İnceleyici</h3>
+                <span class="pill pill-emerald" id="simInspectorProvider">local_smart</span>
+              </div>
+              <div class="inspector-metrics">
+                <div class="metric-mini">
+                  <span class="muted">Eşleşen sss_table</span>
+                  <strong id="insMatchedSss">—</strong>
+                </div>
+                <div class="metric-mini">
+                  <span class="muted">Güven Skoru</span>
+                  <strong id="insConfidence">—</strong>
+                </div>
+                <div class="metric-mini">
+                  <span class="muted">Yanıt Süresi</span>
+                  <strong id="insLatency">—</strong>
+                </div>
+                <div class="metric-mini">
+                  <span class="muted">Durum</span>
+                  <strong id="insStatus">—</strong>
+                </div>
+              </div>
+              <div class="field">
+                <label>Derlenen Sistem Promptu &amp; Enjekte Edilen sss_table Bağlamı</label>
+                <pre id="insPromptPreview" class="code-box tall">Bir test mesajı gönderdiğinizde yapay zekaya iletilen tam prompt ve sss_table eşleşmesi burada görünür.</pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. sss_table YÖNETİMİ -->
+        <section id="view-sss" class="view-section">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <input id="sssSearchInput" type="search" class="search-input" placeholder="sss_table içinde ara... (Ctrl+K)" />
+              <select id="sssCategoryFilter">
+                <option value="all">Tüm Kategoriler</option>
+              </select>
+              <select id="sssChannelFilter">
+                <option value="all_filter">Tüm Kanallar</option>
+                <option value="all">Ortak (WA + IG)</option>
+                <option value="whatsapp">Sadece WhatsApp</option>
+                <option value="instagram">Sadece Instagram</option>
+              </select>
+            </div>
+            <div class="toolbar-right">
+              <button id="sssExportCsvBtn" class="btn btn-ghost btn-sm">CSV İndir</button>
+              <button id="sssExportJsonBtn" class="btn btn-ghost btn-sm">JSON İndir</button>
+              <button id="sssBulkModalBtn" class="btn btn-secondary btn-sm">Toplu JSON Ekle</button>
+              <button id="sssNewBtn" class="btn btn-primary btn-sm">+ Yeni Kayıt</button>
+            </div>
+          </div>
+
+          <div class="card table-card">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:52px">#</th>
+                  <th>Soru &amp; Cevap (<code>sss_table</code>)</th>
+                  <th style="width:140px">Kategori</th>
+                  <th style="width:110px">Kanal</th>
+                  <th style="width:80px">Öncelik</th>
+                  <th style="width:80px">Kullanım</th>
+                  <th style="width:85px">Durum</th>
+                  <th style="width:130px">İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="sssTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. PDF YÜKLEME & sss_table OTOMATİK DOLDURMA -->
+        <section id="view-pdfs" class="view-section">
+          <div class="grid-2-asym">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>PDF Doküman Yükle (Katalog, SSS, Sözleşme, Fiyat Listesi)</h3>
+                  <p class="muted">Dosyalar <code>%PDF-</code> imzası ve SHA-256 hash kontrolünden geçer, otomatik parçalanır ve <code>sss_table</code> için soru-cevap çıkarılır.</p>
+                </div>
+              </div>
+
+              <div id="pdfDropzone" class="dropzone">
+                <input id="pdfFileInput" type="file" accept="application/pdf,.pdf" hidden />
+                <div class="dropzone-icon">◫</div>
+                <h4>PDF Dosyasını Buraya Sürükleyin veya Tıklayın</h4>
+                <p class="muted">Maksimum 15 MB · Sadece doğrulanmış PDF dosyaları</p>
+                <button type="button" id="pdfSelectBtn" class="btn btn-primary btn-sm">PDF Seç</button>
+              </div>
+
+              <div id="pdfUploadProgress" class="upload-status hidden"></div>
+
+              <div class="card-subheader">Yüklü PDF Dokümanları</div>
+              <div id="pdfListContainer" class="pdf-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>PDF'ten Çıkarılan sss_table Adayları</h3>
+                  <p class="muted" id="pdfExtractSubtitle">Soldan bir PDF yükleyin veya "SSS Çıkar" butonuna tıklayın.</p>
+                </div>
+                <button id="pdfImportSelectedBtn" class="btn btn-primary btn-sm" disabled>Seçilenleri sss_table'a Ekle</button>
+              </div>
+              <div id="pdfQaPreviewList" class="qa-preview-list">
+                <div class="empty-state">PDF yüklendiğinde soru-cevap adayları otomatik analiz edilir; düzenleyip tek tıkla <code>sss_table</code> tablosuna kaydedebilirsiniz.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. PROMPT STÜDYOSU -->
+        <section id="view-prompts" class="view-section">
+          <div class="grid-2-asym">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Prompt Şablonları</h3>
+                  <p class="muted">Sistem, WhatsApp ve Instagram için asistan davranış kurallarını yazın.</p>
+                </div>
+                <button id="promptNewBtn" class="btn btn-primary btn-sm">+ Yeni Şablon</button>
+              </div>
+              <div id="promptList" class="prompt-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 id="promptEditorTitle">Prompt Düzenleyici</h3>
+                <span class="pill" id="promptVersionBadge">v1</span>
+              </div>
+              <form id="promptForm" class="stack-form">
+                <input type="hidden" id="promptId" />
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="promptName">Şablon Adı</label>
+                    <input id="promptName" type="text" required placeholder="Örn: Kurumsal Satış Asistanı" />
+                  </div>
+                  <div class="field">
+                    <label for="promptRoleType">Hedef Katman</label>
+                    <select id="promptRoleType">
+                      <option value="system">Ana Sistem Promptu (system)</option>
+                      <option value="whatsapp">WhatsApp Kanal Tonu (whatsapp)</option>
+                      <option value="instagram">Instagram DM Tonu (instagram)</option>
+                      <option value="fallback">Yedek / Temsilci Aktarım (fallback)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="promptDescription">Açıklama</label>
+                  <input id="promptDescription" type="text" placeholder="Bu şablonun amacı..." />
+                </div>
+                <div class="field">
+                  <div class="label-row">
+                    <label for="promptContent">Prompt İçeriği</label>
+                    <div class="var-chips" id="promptVarChips">
+                      <button type="button" class="chip-sm" data-var="{{company_name}}">{{company_name}}</button>
+                      <button type="button" class="chip-sm" data-var="{{channel}}">{{channel}}</button>
+                      <button type="button" class="chip-sm" data-var="{{sss_context}}">{{sss_context}}</button>
+                      <button type="button" class="chip-sm" data-var="{{pdf_context}}">{{pdf_context}}</button>
+                      <button type="button" class="chip-sm" data-var="{{customer_name}}">{{customer_name}}</button>
+                      <button type="button" class="chip-sm" data-var="{{current_date}}">{{current_date}}</button>
+                    </div>
+                  </div>
+                  <textarea id="promptContent" rows="10" required class="mono-area"></textarea>
+                </div>
+                <div class="form-actions">
+                  <label class="toggle-label">
+                    <input type="checkbox" id="promptIsActive" checked />
+                    <span>Bu rol için aktif şablon olarak kullan</span>
+                  </label>
+                  <div class="btn-group">
+                    <button type="button" id="promptPreviewBtn" class="btn btn-secondary btn-sm">Canlı Önizle</button>
+                    <button type="button" id="promptDeleteBtn" class="btn btn-danger btn-sm hidden">Sil</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Kaydet</button>
+                  </div>
+                </div>
+              </form>
+              <div id="promptLivePreviewWrap" class="hidden" style="margin-top:16px">
+                <label class="muted">Derlenmiş Prompt Önizlemesi (sss_table + PDF enjekte edilmiş)</label>
+                <pre id="promptLivePreview" class="code-box"></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. AI MOTOR AYARLARI -->
+        <section id="view-ai-settings" class="view-section">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Yapay Zeka Sağlayıcı &amp; Model Ayarları</h3>
+                  <p class="muted">API anahtarınız veritabanında <strong>AES-256-GCM</strong> ile şifrelenerek saklanır.</p>
+                </div>
+                <button type="button" id="aiTestBtn" class="btn btn-secondary btn-sm">⚡ Bağlantıyı Test Et</button>
+              </div>
+
+              <form id="aiSettingsForm" class="stack-form">
+                <div class="field">
+                  <label for="aiCompanyName">Marka / İşletme Adı (<code>{{company_name}}</code>)</label>
+                  <input id="aiCompanyName" type="text" required />
+                </div>
+
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="aiProvider">AI Motor Sağlayıcısı</label>
+                    <select id="aiProvider">
+                      <option value="local_smart">Yerel Akıllı Motor (API Anahtarsız — Ücretsiz Test)</option>
+                      <option value="gemini">Google Gemini API</option>
+                      <option value="openai">OpenAI (ChatGPT API)</option>
+                      <option value="anthropic">Anthropic Claude API</option>
+                      <option value="ollama">Ollama (Yerel LLM — http://127.0.0.1:11434/v1)</option>
+                      <option value="custom">Özel OpenAI-Uyumlu Endpoint</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="aiModelName">Model Adı</label>
+                    <input id="aiModelName" type="text" placeholder="gemini-2.5-flash / gpt-4o-mini / local-rag-v1" />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <div class="label-row">
+                    <label for="aiApiKey">API Anahtarı (Boş bırakılırsa mevcut şifreli anahtar korunur)</label>
+                    <span id="aiKeyStatus" class="pill">Anahtar yok</span>
+                  </div>
+                  <input id="aiApiKey" type="password" autocomplete="new-password" placeholder="Yeni API anahtarı girin..." />
+                </div>
+
+                <div class="field">
+                  <label for="aiBaseUrl">Özel API Base URL (Opsiyonel — Ollama veya Proxy için)</label>
+                  <input id="aiBaseUrl" type="url" placeholder="http://127.0.0.1:11434/v1" />
+                </div>
+
+                <div class="form-row-3">
+                  <div class="field">
+                    <label>Temperature (<span id="valTemp">0.35</span>)</label>
+                    <input id="aiTemperature" type="range" min="0" max="1.5" step="0.05" value="0.35" />
+                  </div>
+                  <div class="field">
+                    <label>Top-P (<span id="valTopP">0.90</span>)</label>
+                    <input id="aiTopP" type="range" min="0.1" max="1" step="0.05" value="0.9" />
+                  </div>
+                  <div class="field">
+                    <label>SSS Eşik (<span id="valThreshold">0.26</span>)</label>
+                    <input id="aiThreshold" type="range" min="0.1" max="0.85" step="0.02" value="0.26" />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="aiMaxTokens">Maksimum Yanıt Token Sayısı</label>
+                  <input id="aiMaxTokens" type="number" min="64" max="8192" value="512" />
+                </div>
+
+                <div class="toggle-grid">
+                  <label class="toggle-label"><input type="checkbox" id="aiUseSss" checked /><span><code>sss_table</code> Bilgi Tabanını Kullan</span></label>
+                  <label class="toggle-label"><input type="checkbox" id="aiUsePdf" checked /><span>PDF RAG Parçalarını Kullan</span></label>
+                  <label class="toggle-label"><input type="checkbox" id="aiAutoReply" checked /><span>Otomatik Yanıtlama Ana Şalteri (Aktif)</span></label>
+                </div>
+
+                <div class="field">
+                  <label for="aiFallbackMsg">Eşleşme Bulunamazsa Gönderilecek Yedek (Fallback) Mesaj</label>
+                  <textarea id="aiFallbackMsg" rows="3"></textarea>
+                </div>
+
+                <div class="form-actions end">
+                  <button type="submit" class="btn btn-primary">AI Ayarlarını Şifreleyerek Kaydet</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="stack">
+              <div class="card">
+                <div class="card-header">
+                  <h3>Bağlantı Test Sonucu</h3>
+                </div>
+                <div id="aiTestResultBox" class="empty-state">
+                  Sağ üstteki <strong>Bağlantıyı Test Et</strong> butonuna basarak aktif AI sağlayıcısını ve <code>sss_table</code> akışını doğrulayın.
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>Sağlayıcı Önerilen Model Rehberi</h3>
+                </div>
+                <ul class="guide-list">
+                  <li><strong>Yerel Akıllı Motor:</strong> API maliyeti olmadan Türkçe normalizasyonlu <code>sss_table</code> + PDF araması yapar. Prototip ve ilk testler için idealdir.</li>
+                  <li><strong>Google Gemini:</strong> <code>gemini-2.5-flash</code> (hızlı &amp; ekonomik) veya <code>gemini-2.5-pro</code>.</li>
+                  <li><strong>OpenAI:</strong> <code>gpt-4o-mini</code> veya <code>gpt-4o</code>.</li>
+                  <li><strong>Anthropic:</strong> <code>claude-3-5-sonnet-latest</code>.</li>
+                  <li><strong>Ollama (100% Gizli Yerel):</strong> <code>llama3.1</code>, <code>qwen2.5</code> — veriler bilgisayarınızdan dışarı çıkmaz.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. WHATSAPP & INSTAGRAM KANALLARI + NGROK -->
+        <section id="view-channels" class="view-section">
+          <div class="card ngrok-card">
+            <div class="card-header">
+              <div>
+                <h3>Domain Yok mu? <code>ngrok</code> ile 1 Dakikada Canlı Webhook Açın</h3>
+                <p class="muted">Meta (WhatsApp &amp; Instagram) webhook için HTTPS URL ister. Sabit domaininiz yoksa bilgisayarınızda ngrok çalıştırın, uygulama tüneli otomatik algılar.</p>
+              </div>
+              <button id="detectNgrokBtn" class="btn btn-secondary btn-sm">↻ ngrok Tünelini Tara</button>
+            </div>
+
+            <div class="ngrok-grid">
+              <div class="ngrok-step">
+                <span class="step-num">1</span>
+                <div>
+                  <strong>Terminalde ngrok başlatın:</strong>
+                  <div class="copy-row">
+                    <code id="ngrokCmdCode">ngrok http 3456</code>
+                    <button type="button" class="btn btn-ghost btn-xs copy-btn" data-copy-target="ngrokCmdCode">Kopyala</button>
+                  </div>
+                </div>
+              </div>
+              <div class="ngrok-step">
+                <span class="step-num">2</span>
+                <div>
+                  <strong>WhatsApp Webhook Callback URL:</strong>
+                  <div class="copy-row">
+                    <code id="waWebhookUrl">http://localhost:3456/webhooks/whatsapp</code>
+                    <button type="button" class="btn btn-ghost btn-xs copy-btn" data-copy-target="waWebhookUrl">Kopyala</button>
+                  </div>
+                </div>
+              </div>
+              <div class="ngrok-step">
+                <span class="step-num">3</span>
+                <div>
+                  <strong>Instagram Webhook Callback URL:</strong>
+                  <div class="copy-row">
+                    <code id="igWebhookUrl">http://localhost:3456/webhooks/instagram</code>
+                    <button type="button" class="btn btn-ghost btn-xs copy-btn" data-copy-target="igWebhookUrl">Kopyala</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:18px">
+            <!-- WhatsApp Business Cloud API -->
+            <div class="card channel-card wa-border">
+              <div class="card-header">
+                <div>
+                  <h3>WhatsApp Business Cloud API</h3>
+                  <p class="muted">Meta Developer Console → WhatsApp → API Setup</p>
+                </div>
+                <span class="pill pill-emerald" id="waBadge">Test Modu</span>
+              </div>
+              <form id="waChannelForm" class="stack-form">
+                <div class="toggle-grid">
+                  <label class="toggle-label"><input type="checkbox" id="waEnabled" /><span>WhatsApp Kanalı Aktif</span></label>
+                  <label class="toggle-label"><input type="checkbox" id="waTestMode" checked /><span>Güvenli Test Modu (Dışa Gerçek İstek Atma)</span></label>
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="waApiVersion">Graph API Versiyonu</label>
+                    <input id="waApiVersion" type="text" value="v21.0" />
+                  </div>
+                  <div class="field">
+                    <label for="waPhoneNumberId">Phone Number ID</label>
+                    <input id="waPhoneNumberId" type="text" placeholder="Örn: 104298374651234" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="waBusinessAccountId">WhatsApp Business Account ID (WABA)</label>
+                  <input id="waBusinessAccountId" type="text" placeholder="Örn: 109823475612345" />
+                </div>
+                <div class="field">
+                  <div class="label-row">
+                    <label for="waAccessToken">Permanent Access Token (AES-256 Şifreli)</label>
+                    <span class="muted small" id="waAccessTokenMask"></span>
+                  </div>
+                  <input id="waAccessToken" type="password" placeholder="EAA..." />
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <div class="label-row">
+                      <label for="waVerifyToken">Webhook Verify Token</label>
+                      <span class="muted small" id="waVerifyTokenMask"></span>
+                    </div>
+                    <input id="waVerifyToken" type="password" placeholder="kendi_gizli_verify_tokenin" />
+                  </div>
+                  <div class="field">
+                    <div class="label-row">
+                      <label for="waAppSecret">Meta App Secret (HMAC İmza)</label>
+                      <span class="muted small" id="waAppSecretMask"></span>
+                    </div>
+                    <input id="waAppSecret" type="password" placeholder="X-Hub-Signature-256 için" />
+                  </div>
+                </div>
+                <div class="form-actions end">
+                  <button type="submit" class="btn btn-primary">WhatsApp Ayarlarını Kaydet</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Instagram Business Messaging API -->
+            <div class="card channel-card ig-border">
+              <div class="card-header">
+                <div>
+                  <h3>Instagram Business Messaging API</h3>
+                  <p class="muted">Meta Developer Console → Instagram → Webhooks (messages)</p>
+                </div>
+                <span class="pill pill-rose" id="igBadge">Test Modu</span>
+              </div>
+              <form id="igChannelForm" class="stack-form">
+                <div class="toggle-grid">
+                  <label class="toggle-label"><input type="checkbox" id="igEnabled" /><span>Instagram DM Kanalı Aktif</span></label>
+                  <label class="toggle-label"><input type="checkbox" id="igTestMode" checked /><span>Güvenli Test Modu (Dışa Gerçek İstek Atma)</span></label>
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="igApiVersion">Graph API Versiyonu</label>
+                    <input id="igApiVersion" type="text" value="v21.0" />
+                  </div>
+                  <div class="field">
+                    <label for="igBusinessAccountId">Instagram Business Account ID</label>
+                    <input id="igBusinessAccountId" type="text" placeholder="Örn: 17841405793187218" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="igPageId">Bağlı Facebook Sayfa ID (Opsiyonel)</label>
+                  <input id="igPageId" type="text" placeholder="Örn: 102938475610293" />
+                </div>
+                <div class="field">
+                  <div class="label-row">
+                    <label for="igAccessToken">Page / Instagram Access Token (AES-256 Şifreli)</label>
+                    <span class="muted small" id="igAccessTokenMask"></span>
+                  </div>
+                  <input id="igAccessToken" type="password" placeholder="IGQ... veya EAA..." />
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <div class="label-row">
+                      <label for="igVerifyToken">Webhook Verify Token</label>
+                      <span class="muted small" id="igVerifyTokenMask"></span>
+                    </div>
+                    <input id="igVerifyToken" type="password" placeholder="ig_verify_secret_token" />
+                  </div>
+                  <div class="field">
+                    <div class="label-row">
+                      <label for="igAppSecret">Meta App Secret (HMAC İmza)</label>
+                      <span class="muted small" id="igAppSecretMask"></span>
+                    </div>
+                    <input id="igAppSecret" type="password" placeholder="X-Hub-Signature-256 için" />
+                  </div>
+                </div>
+                <div class="form-actions end">
+                  <button type="submit" class="btn btn-primary">Instagram Ayarlarını Kaydet</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. MESAJ LOGLARI -->
+        <section id="view-messages" class="view-section">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <select id="msgChannelFilter">
+                <option value="">Tüm Kanallar</option>
+                <option value="whatsapp">WhatsApp Business</option>
+                <option value="instagram">Instagram Business</option>
+              </select>
+            </div>
+            <div class="toolbar-right">
+              <button id="msgClearAllBtn" class="btn btn-danger btn-sm">Logları Temizle</button>
+            </div>
+          </div>
+          <div class="card table-card">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:95px">Kanal</th>
+                  <th style="width:140px">Gönderen</th>
+                  <th>Gelen Mesaj &amp; Bot Yanıtı</th>
+                  <th style="width:130px">Kaynak / Skor</th>
+                  <th style="width:95px">Durum</th>
+                  <th style="width:135px">Tarih</th>
+                </tr>
+              </thead>
+              <tbody id="msgLogsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 9. VERİTABANI & SQL STÜDYOSU -->
+        <section id="view-database" class="view-section">
+          <div class="grid-2-asym">
+            <div class="stack">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>Veritabanı Yönetimi &amp; Boş / Demo DB İşlemleri</h3>
+                    <p class="muted" id="dbPathLabel">Aktif SQLite Dosyası</p>
+                  </div>
+                  <span class="pill pill-emerald" id="dbSizeLabel">0 KB</span>
+                </div>
+                <div id="dbTableCountsGrid" class="db-counts-grid"></div>
+                <div class="db-action-bar">
+                  <button id="dbSeedDemoBtn" class="btn btn-primary btn-sm">Demo Verilerini Yükle (sss_table + Prompt)</button>
+                  <button id="dbResetEmptyBtn" class="btn btn-danger btn-sm">Boş Veritabanına Sıfırla (Temiz Başlangıç)</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>Yedekleme ve Çoklu Veritabanı SQL Dışa Aktarım</h3>
+                </div>
+                <p class="muted" style="margin-bottom:12px">Bu masaüstü uygulaması sıfır kurulumla gömülü SQLite kullanır; üretimde MySQL veya PostgreSQL'e geçmek isterseniz hazır şemaları indirebilirsiniz.</p>
+                <div class="quick-actions">
+                  <button class="btn btn-secondary btn-sm" id="dlBackupDbBtn">⬇ Aktif app.db Yedeği</button>
+                  <button class="btn btn-secondary btn-sm" id="dlEmptyDbBtn">⬇ Boş empty.db Şablonu</button>
+                  <button class="btn btn-ghost btn-sm" data-dl-sql="sqlite">SQLite schema.sql</button>
+                  <button class="btn btn-ghost btn-sm" data-dl-sql="mysql">MySQL schema_mysql.sql</button>
+                  <button class="btn btn-ghost btn-sm" data-dl-sql="postgres">PostgreSQL schema_postgres.sql</button>
+                  <button class="btn btn-ghost btn-sm" data-dl-sql="demo">seed_demo.sql</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Veritabanı Şeması (<code>sss_table</code> ve İlişkili Tablolar)</h3>
+              </div>
+              <pre id="dbSchemaCode" class="code-box tall"></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. KULLANICILAR & GÜVENLİK -->
+        <section id="view-security" class="view-section">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Kullanıcılar &amp; Rol Yönetimi (RBAC)</h3>
+                  <p class="muted">Admin tüm ayarları, Editör SSS/PDF/Prompt yönetir, Viewer salt okunurdur.</p>
+                </div>
+                <button id="newUserBtn" class="btn btn-primary btn-sm">+ Yeni Kullanıcı</button>
+              </div>
+              <div id="usersListContainer" class="users-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Şifre Değiştir</h3>
+              </div>
+              <form id="changePwdForm" class="stack-form">
+                <div class="field">
+                  <label for="curPwd">Mevcut Şifre</label>
+                  <input id="curPwd" type="password" required />
+                </div>
+                <div class="field">
+                  <label for="newPwd">Yeni Güçlü Şifre</label>
+                  <input id="newPwd" type="password" required minlength="8" placeholder="En az 8 karakter, büyük/küçük harf ve rakam" />
+                </div>
+                <div class="form-actions end">
+                  <button type="submit" class="btn btn-primary btn-sm">Şifremi Güncelle</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="card table-card" style="margin-top:18px">
+            <div class="card-header">
+              <div>
+                <h3>Güvenlik Denetim Kayıtları (Audit Logs)</h3>
+                <p class="muted">Giriş denemeleri, webhook imza redleri, sss_table ve veritabanı değişiklikleri</p>
+              </div>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:140px">Tarih</th>
+                  <th style="width:110px">Kullanıcı</th>
+                  <th style="width:185px">Eylem</th>
+                  <th style="width:120px">Varlık</th>
+                  <th>Detay</th>
+                </tr>
+              </thead>
+              <tbody id="auditLogsBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CONTAINER ==================== -->
+  <div id="modalOverlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">Başlık</h3>
+        <button id="modalCloseBtn" class="icon-btn">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST STACK ==================== -->
+  <div id="toastStack" class="toast-stack"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
